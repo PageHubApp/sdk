@@ -39,3 +39,13 @@ test("a site with preflight off keeps the browser's defaults", async () => {
   const css = await compileCSS({ classes: CLASSES, themeCSS: "", preflight: false });
   assert.equal(pointerRule(css), undefined);
 });
+
+test("dialogs and popovers, and what scrolls inside them, get a thin scrollbar in their own text colour", async () => {
+  const css = await compileCSS({ classes: CLASSES, themeCSS: "" });
+  const rule = css.match(/:where\(dialog[^{}]*\)\s*\{[^}]*scrollbar-width:\s*thin[^}]*\}/)?.[0];
+  assert.ok(rule, "the overlay scrollbar rule is missing");
+  assert.match(rule, /\[popover\] \*/);
+  assert.match(rule, /currentColor/);
+  const off = await compileCSS({ classes: CLASSES, themeCSS: "", preflight: false });
+  assert.doesNotMatch(off, /scrollbar-width:\s*thin/);
+});

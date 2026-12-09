@@ -39,6 +39,14 @@ const POINTER_CURSOR =
   ':where(button:not(:disabled), select:not(:disabled), summary, [role="button"], [commandfor], [popovertarget], input[type="checkbox"]:not(:disabled), input[type="radio"]:not(:disabled), input[type="submit"]:not(:disabled), label:has(input[type="checkbox"]:not(:disabled), input[type="radio"]:not(:disabled))) { cursor: pointer; }';
 
 /**
+ * A dialog or popover that scrolls gets the browser's default scrollbar: wide and grey, running into the rounded
+ * corners of the panel. Thin, tinted to the panel's own text colour on a clear track, it reads on any surface. Covers
+ * the scroll containers inside one too. No specificity, so a site's own scrollbar classes win; preflight only.
+ */
+const OVERLAY_SCROLLBAR =
+  ":where(dialog, [popover], dialog *, [popover] *) { scrollbar-width: thin; scrollbar-color: color-mix(in oklab, currentColor 25%, transparent) transparent; }";
+
+/**
  * The defaults' `:root` blocks (default palette, spatial scale) ship after the utilities, while a site's own
  * `:root` tokens are prepended by `compileCSS`. At equal specificity the later block wins, so the defaults would
  * paint over the site's palette. `:where(:root)` has no specificity: the site's tokens win in any order, and a
@@ -67,6 +75,7 @@ function compilerSource(preflight: boolean, daisyui: boolean): string {
     const parts = [
       TAILWIND_ENTRY[`${preflight}`],
       preflight ? POINTER_CURSOR : "",
+      preflight ? OVERLAY_SCROLLBAR : "",
       lowerDefaultRootSpecificity(getThemeCSS()),
       lowerDefaultRootSpecificity(daisyui ? spatial : withoutDaisyUIOverrides(spatial)),
       getAnimationCSS(),
