@@ -331,9 +331,11 @@ export const CodeEditor = ({
           lintKeymap: true,
         }}
         placeholder={placeholder}
-        className={
+        // `height="100%"` sizes `.cm-editor` against this wrapper, so it fills too: otherwise the editor shrinks to
+        // its first line and the rest of the box takes no clicks.
+        className={`${
           toolbarDenseCode ? "text-[10px] leading-snug [&_.cm-content]:text-[10px]" : "text-sm"
-        }
+        } ${height === "100%" ? "h-full" : ""}`.trim()}
       />
     </div>
   );
