@@ -3,7 +3,7 @@ import { MediaUploadError } from "./errors";
 import { prepareImageForUpload } from "./preprocess";
 import { getMediaUploadHandler, type MediaUploadDestination } from "./registry";
 
-export { MediaUploadError } from "./errors";
+export { MediaUploadError, UPLOAD_DOWN_MESSAGE } from "./errors";
 export type { MediaUploadErrorCode } from "./errors";
 export { parseApiMediaGetError, parseCloudflareError } from "./errors";
 export { prepareImageForUpload } from "./preprocess";

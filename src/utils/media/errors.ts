@@ -1,5 +1,8 @@
 import { PageHubError } from "../errors";
 
+/** The upload service failed, not the file: shown instead of the vendor's text or a status code. */
+export const UPLOAD_DOWN_MESSAGE = "Uploads aren't working right now. Your file is fine. Try again in a few minutes.";
+
 export type MediaUploadErrorCode =
   | "too_large"
   | "bad_mime"
@@ -58,7 +61,8 @@ export async function parseApiMediaGetError(res: Response): Promise<MediaUploadE
     /* non-JSON response */
   }
 
-  const message = body.error || `Upload request failed (${status})`;
+  // A 5xx body is about our storage setup, so it stays out of the message.
+  const message = status < 500 && body.error ? body.error : UPLOAD_DOWN_MESSAGE;
 
   if (body.code) {
     return new MediaUploadError(body.code, message, status);
@@ -88,7 +92,15 @@ export async function parseCloudflareError(res: Response): Promise<MediaUploadEr
   } catch {
     /* non-JSON response */
   }
-  const message = cfMessage || `Upload to CDN failed (${status})`;
+  console.error("[media upload] CDN refused the file:", status, cfMessage);
+  const message =
+    status === 415
+      ? "That image type can't be used. Save it as a JPG or PNG and try again."
+      : status === 413
+        ? "That file is too big. Make it smaller and try again."
+        : status < 500
+          ? "That file couldn't be uploaded. Try saving it again as a JPG or PNG."
+          : UPLOAD_DOWN_MESSAGE;
 
   if (status === 415) return new MediaUploadError("bad_mime", message, status);
   if (status === 413) return new MediaUploadError("too_large", message, status);
