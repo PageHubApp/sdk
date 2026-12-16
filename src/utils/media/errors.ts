@@ -1,4 +1,5 @@
 import { PageHubError } from "../errors";
+import { sdkLog } from "../logger";
 
 /** The upload service failed, not the file: shown instead of the vendor's text or a status code. */
 export const UPLOAD_DOWN_MESSAGE = "Uploads aren't working right now. Your file is fine. Try again in a few minutes.";
@@ -92,7 +93,7 @@ export async function parseCloudflareError(res: Response): Promise<MediaUploadEr
   } catch {
     /* non-JSON response */
   }
-  console.error("[media upload] CDN refused the file:", status, cfMessage);
+  sdkLog.error("[media upload] CDN refused the file:", status, cfMessage);
   const message =
     status === 415
       ? "That image type can't be used. Save it as a JPG or PNG and try again."
