@@ -46,6 +46,9 @@ export function configureCdn(opts: { accountHash?: string; baseUrl?: string; var
   if (opts.variant) cdnConfig.variant = opts.variant;
 }
 
+/** Where every image of this account starts, or "" when no account is set. */
+export const cdnImageBase = (): string => (cdnConfig.accountHash ? `${cdnConfig.baseUrl}/${cdnConfig.accountHash}/` : "");
+
 /**
  * Get the full CDN URL for a media item
  */

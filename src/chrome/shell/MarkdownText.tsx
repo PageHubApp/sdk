@@ -1,6 +1,8 @@
 import React from "react";
 import { TbChevronRight } from "react-icons/tb";
 
+import { cdnImageBase } from "../../utils/cdn";
+
 /**
  * Lightweight markdown renderer for chat bubbles.
  * Handles: **bold**, *italic*, `inline code`, ```code blocks```,
@@ -25,6 +27,9 @@ interface MarkdownTextProps {
 function isSafeLink(url: string): boolean {
   return /^(https?:|mailto:)/i.test(url.trim());
 }
+
+/** Only images on our own CDN account are drawn: a browser asks for an image the moment it shows, so one elsewhere would hand over whatever the model put in its address. */
+const isOwnImage = (url: string) => !!cdnImageBase() && url.trim().startsWith(cdnImageBase());
 
 function parseInline(text: string, onMediaClick?: (url: string) => void): React.ReactNode[] {
   const parts: React.ReactNode[] = [];
@@ -58,8 +63,7 @@ function parseInline(text: string, onMediaClick?: (url: string) => void): React.
     } else if (match[7]) {
       const linkText = match[8];
       const linkUrl = match[9];
-      const isImage =
-        linkText.toLowerCase() === "view image" || /\.(png|jpe?g|gif|webp)$/i.test(linkUrl);
+      const isImage = isOwnImage(linkUrl) && (linkText.toLowerCase() === "view image" || /\.(png|jpe?g|gif|webp)$/i.test(linkUrl));
 
       if (isImage) {
         parts.push(
